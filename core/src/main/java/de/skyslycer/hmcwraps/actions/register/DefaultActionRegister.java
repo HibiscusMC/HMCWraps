@@ -54,6 +54,7 @@ public class DefaultActionRegister {
         registerMessage();
         registerCommand();
         registerConsoleCommand();
+        registerGiveItem();
         registerScrollForth();
         registerScrollBack();
         registerUnwrap();
@@ -275,6 +276,30 @@ public class DefaultActionRegister {
             if (checkSplit(information.getArguments().split(" "), 1, "console command", "kill <player>")) return;
             plugin.getFoliaLib().getScheduler().runNextTick((task) ->
                     Bukkit.dispatchCommand(Bukkit.getConsoleSender(), parseCommand(information).substring(1)));
+        });
+    }
+
+    private void registerGiveItem() {
+        plugin.getActionHandler().subscribe(Action.GIVE_ITEM, (information) -> {
+            var split = parseMessage(information).split(" ");
+            if (checkSplit(split, 1, "give item", "DIAMOND 16")) return;
+            var item = plugin.getHookAccessor().getItemFromHook(split[0]);
+            if (item == null || item.getType().isAir()) {
+                plugin.getLogger().warning("The give item action could not create the item " + split[0] + "! (HMCWraps action configuration)");
+                return;
+            }
+            var stack = item.clone();
+            if (split.length > 1) {
+                try {
+                    stack.setAmount(Math.max(1, Integer.parseInt(split[1])));
+                } catch (NumberFormatException exception) {
+                    plugin.getLogger().warning("The give item action has an invalid amount " + split[1] + "! Example: DIAMOND 16 (HMCWraps action configuration)");
+                    return;
+                }
+            }
+            var player = information.getPlayer();
+            // given on the player's region, unlike console commands which run on the global region on Folia
+            plugin.getFoliaLib().getScheduler().runAtEntity(player, (task) -> PlayerUtil.give(player, stack));
         });
     }
 
