@@ -239,7 +239,8 @@ public class WrapCommand {
         if (item == null) {
             return;
         }
-        PlayerUtil.give(player, plugin.getWrapper().setPhysicalWrapper(item, wrap));
+        // the console and other players may run this off the player's region on Folia
+        plugin.getFoliaLib().getScheduler().runAtEntity(player, (ignored) -> PlayerUtil.give(player, plugin.getWrapper().setPhysicalWrapper(item, wrap)));
         plugin.getMessageHandler().send(sender, Messages.COMMAND_GIVEN_PHYSICAL, Placeholder.parsed("uuid", wrap.getUuid()));
     }
 
@@ -252,7 +253,7 @@ public class WrapCommand {
             return;
         }
         var location = new Location(world, x, y, z);
-        location.getWorld().dropItemNaturally(location, plugin.getWrapper().setPhysicalWrapper(item, wrap));
+        plugin.getFoliaLib().getScheduler().runAtLocation(location, (ignored) -> location.getWorld().dropItemNaturally(location, plugin.getWrapper().setPhysicalWrapper(item, wrap)));
         plugin.getMessageHandler().send(sender, Messages.COMMAND_DROPPED_PHYSICAL, Placeholder.parsed("uuid", wrap.getUuid()));
     }
 
@@ -262,7 +263,7 @@ public class WrapCommand {
     public void onGiveUnwrapper(CommandSender sender, @Default("@s") Player player, @Optional @Range(min = 1, max = 64) Integer amount) {
         var item = plugin.getConfiguration().getUnwrapper().toItem(plugin, player);
         item.setAmount(amount == null ? 1 : amount);
-        PlayerUtil.give(player, plugin.getWrapper().setPhysicalUnwrapper(item));
+        plugin.getFoliaLib().getScheduler().runAtEntity(player, (ignored) -> PlayerUtil.give(player, plugin.getWrapper().setPhysicalUnwrapper(item)));
         plugin.getMessageHandler().send(sender, Messages.COMMAND_GIVEN_UNWRAPPER);
     }
 
