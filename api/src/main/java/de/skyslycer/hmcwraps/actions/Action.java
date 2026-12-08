@@ -11,6 +11,7 @@ public enum Action {
     MESSAGE,
     COMMAND,
     CONSOLE_COMMAND,
+    GIVE_ITEM,
     SCROLL_FORTH,
     SCROLL_BACK,
     NEXT_PAGE,
