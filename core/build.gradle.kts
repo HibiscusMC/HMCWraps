@@ -93,7 +93,7 @@ tasks {
 
     runServer {
         javaLauncher.set(serverLauncher)
-        minecraftVersion("26.3")
+        minecraftVersion("26.4")
     }
 }
 

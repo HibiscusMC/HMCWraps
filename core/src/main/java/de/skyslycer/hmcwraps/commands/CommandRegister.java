@@ -9,6 +9,8 @@ import de.skyslycer.hmcwraps.serialization.wrap.Wrap;
 import org.bukkit.Bukkit;
 import revxrsal.commands.Lamp;
 import revxrsal.commands.bukkit.BukkitLamp;
+import revxrsal.commands.bukkit.BukkitLampConfig;
+import revxrsal.commands.bukkit.actor.ActorFactory;
 import revxrsal.commands.bukkit.actor.BukkitCommandActor;
 
 import java.nio.file.Files;
@@ -16,12 +18,18 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 public class CommandRegister {
 
     public static void registerCommands(HMCWrapsPlugin plugin) {
-        Lamp<BukkitCommandActor> commandHandler = BukkitLamp.builder(plugin)
+        BukkitLampConfig<BukkitCommandActor> config = BukkitLampConfig.<BukkitCommandActor>builder(plugin)
+                .actorFactory(ActorFactory.defaultFactory(plugin, Optional.empty()))
+                .disableAsyncCompletion(false)
+                .disableBrigadier(hasSerializableArguments())
+                .build();
+        Lamp<BukkitCommandActor> commandHandler = BukkitLamp.builder(config)
                 .parameterTypes(types -> types.addParameterType(Wrap.class, new WrapParameterType(plugin)))
                 .suggestionProviders(providers -> {
                     providers.addProviderForAnnotation(PhysicalWraps.class, physicalWraps ->
@@ -96,6 +104,15 @@ public class CommandRegister {
             return Collections.emptyList();
         }
         return fileList.stream().map(string -> string.replace('\\', '/')).toList();
+    }
+
+    private static boolean hasSerializableArguments() {
+        try {
+            Class.forName("net.minecraft.commands.arguments.SerializableArgument");
+            return true;
+        } catch (ClassNotFoundException exception) {
+            return false;
+        }
     }
 
     private static boolean isTestModeEnabled() {
